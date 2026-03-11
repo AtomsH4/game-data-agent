@@ -1,0 +1,85 @@
+from pydantic import BaseModel
+from typing import Optional
+from datetime import datetime
+
+class UserBase(BaseModel):
+    username: str
+    email: str
+    role: str = "viewer"
+
+class UserCreate(UserBase):
+    pass
+
+class User(UserBase):
+    id: int
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class DataSourceBase(BaseModel):
+    name: str
+    type: str
+    config: dict
+
+class DataSourceCreate(DataSourceBase):
+    pass
+
+class DataSource(DataSourceBase):
+    id: int
+    enabled: bool
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class ReportBase(BaseModel):
+    title: str
+    report_type: str
+    scheduled_at: Optional[datetime] = None
+
+class ReportCreate(ReportBase):
+    pass
+
+class ReportUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[dict] = None
+    status: Optional[str] = None
+
+class Report(ReportBase):
+    id: int
+    content: Optional[dict] = None
+    status: str
+    created_by: Optional[int] = None
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class QueryCreate(BaseModel):
+    question: str
+
+class QueryResult(BaseModel):
+    answer: str
+    visualization: Optional[dict] = None
+    reasoning: Optional[list] = None
+    sources: Optional[list] = None
+
+class QueryResponse(BaseModel):
+    id: int
+    question: str
+    intent: str
+    result: Optional[QueryResult] = None
+    tokens_used: int
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class AgentRequest(BaseModel):
+    question: str
+    user_id: Optional[int] = None
+    stream: bool = False
+
+class AgentResponse(BaseModel):
+    answer: str
+    visualization: Optional[dict] = None
+    reasoning: Optional[list] = None
+    intent: str
+    tokens_used: int

@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
 import Chart from '@/components/Chart'
+import type { EChartsOption } from 'echarts'
 
 export default function Home() {
-  const chartOption = {
+  const chartOption: EChartsOption = {
     title: { text: '收入趋势' },
     tooltip: { trigger: 'axis' },
     xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },

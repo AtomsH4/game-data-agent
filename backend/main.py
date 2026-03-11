@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 import os
 from dotenv import load_dotenv
 
+from app.api.routes import query
+
 load_dotenv()
 
 @asynccontextmanager
@@ -34,6 +36,9 @@ async def root():
 @app.get("/api/health")
 async def health_check():
     return {"status": "healthy"}
+
+# 注册路由
+app.include_router(query.router)
 
 if __name__ == "__main__":
     import uvicorn

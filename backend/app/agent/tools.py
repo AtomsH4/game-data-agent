@@ -1,8 +1,18 @@
-from typing import Any
 from langchain_core.tools import tool
 from sqlalchemy import text
 from app.models.database import SessionLocal
 import json
+import re
+
+MAX_ROWS = 1000
+
+def _strip_sql_comments(sql: str) -> str:
+    """移除 SQL 注释"""
+    # 移除 /* */ 注释
+    sql = re.sub(r'/\*.*?\*/', '', sql, flags=re.DOTALL)
+    # 移除 -- 注释
+    sql = re.sub(r'--[^\n]*', '', sql)
+    return sql
 
 @tool
 def execute_sql(query: str) -> str:
@@ -13,21 +23,27 @@ def execute_sql(query: str) -> str:
     Args:
         query: SQL 查询语句
     """
-    db = SessionLocal()
-    try:
-        result = db.execute(text(query))
-        columns = result.keys()
-        rows = result.fetchall()
+    # 移除注释后检查
+    clean_query = _strip_sql_comments(query).strip()
+    if not clean_query.upper().startswith("SELECT"):
+        return json.dumps({"error": "Only SELECT queries are allowed"})
 
-        if not rows:
-            return json.dumps({"columns": [], "data": []})
+    # 强制添加 LIMIT
+    query = f"{clean_query.rstrip(';')} LIMIT {MAX_ROWS}"
 
-        data = [dict(zip(columns, row)) for row in rows]
-        return json.dumps({"columns": columns, "data": data})
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-    finally:
-        db.close()
+    with SessionLocal() as db:
+        try:
+            result = db.execute(text(query))
+            columns = result.keys()
+            rows = result.fetchall()
+
+            if not rows:
+                return json.dumps({"columns": [], "data": []})
+
+            data = [dict(zip(columns, row)) for row in rows]
+            return json.dumps({"columns": columns, "data": data})
+        except Exception as e:
+            return json.dumps({"error": "Query execution failed"})
 
 @tool
 def get_table_schema(table_name: str) -> str:
@@ -38,20 +54,22 @@ def get_table_schema(table_name: str) -> str:
     Args:
         table_name: 表名
     """
-    db = SessionLocal()
-    try:
-        query = f"""
-            SELECT column_name, data_type
-            FROM information_schema.columns
-            WHERE table_name = '{table_name}'
-        """
-        result = db.execute(text(query))
-        schema = [{"column": row[0], "type": row[1]} for row in result]
-        return json.dumps(schema)
-    except Exception as e:
-        return json.dumps({"error": str(e)})
-    finally:
-        db.close()
+    # 验证表名格式
+    if not re.match(r'^[a-zA-Z_][a-zA-Z0-9_]*$', table_name):
+        return json.dumps({"error": "Invalid table name format"})
+
+    with SessionLocal() as db:
+        try:
+            query = text("""
+                SELECT column_name, data_type
+                FROM information_schema.columns
+                WHERE table_name = :table_name
+            """)
+            result = db.execute(query, {"table_name": table_name})
+            schema = [{"column": row[0], "type": row[1]} for row in result]
+            return json.dumps(schema)
+        except Exception as e:
+            return json.dumps({"error": "Query execution failed"})
 
 @tool
 def analyze_data(data: str, analysis_type: str = "summary") -> str:
@@ -83,7 +101,6 @@ def analyze_data(data: str, analysis_type: str = "summary") -> str:
         else:
             return json.dumps({"error": "Unknown analysis type"})
     except Exception as e:
-        return json.dumps({"error": str(e)})
+        return json.dumps({"error": "Analysis failed"})
 
-# 工具列表
 TOOLS = [execute_sql, get_table_schema, analyze_data]

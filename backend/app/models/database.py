@@ -5,9 +5,13 @@ from sqlalchemy.pool import NullPool
 import os
 
 DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql://postgres:postgres@localhost:5432/ai_decision"
+    "DATABASE_URL"
 )
+if not DATABASE_URL:
+    raise ValueError(
+        "DATABASE_URL environment variable is not set. "
+        "Please set it to your PostgreSQL connection string (e.g., postgresql://user:password@host:port/dbname)"
+    )
 
 engine = create_engine(
     DATABASE_URL,

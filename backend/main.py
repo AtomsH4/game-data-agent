@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import os
 from dotenv import load_dotenv
 
-from app.api.routes import query
+from app.api.routes import query, report, datasource
 
 load_dotenv()
 
@@ -39,6 +39,8 @@ async def health_check():
 
 # 注册路由
 app.include_router(query.router)
+app.include_router(report.router)
+app.include_router(datasource.router)
 
 if __name__ == "__main__":
     import uvicorn

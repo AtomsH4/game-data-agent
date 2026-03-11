@@ -72,6 +72,17 @@ class QueryResponse(BaseModel):
     class Config:
         from_attributes = True
 
+class Query(BaseModel):
+    id: int
+    user_id: Optional[int] = None
+    question: str
+    intent: Optional[str] = None
+    result: Optional[dict] = None
+    tokens_used: int = 0
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
 class AgentRequest(BaseModel):
     question: str
     user_id: Optional[int] = None

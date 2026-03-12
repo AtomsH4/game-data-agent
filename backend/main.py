@@ -4,13 +4,17 @@ from contextlib import asynccontextmanager
 import os
 from dotenv import load_dotenv
 
-from app.api.routes import query, report, datasource
+from app.api.routes import query, report, datasource, simulation
 
 load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("AI Decision Platform starting up...")
+    # 初始化数据库表
+    from app.models.database import init_db
+    init_db()
+    print("Database tables initialized")
     yield
     print("AI Decision Platform shutting down...")
 
@@ -41,6 +45,7 @@ async def health_check():
 app.include_router(query.router)
 app.include_router(report.router)
 app.include_router(datasource.router)
+app.include_router(simulation.router)
 
 if __name__ == "__main__":
     import uvicorn

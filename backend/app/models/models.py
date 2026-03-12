@@ -43,3 +43,18 @@ class Query(Base):
     result = Column(JSON)
     tokens_used = Column(Integer, default=0)
     created_at = Column(DateTime, server_default=func.now())
+
+
+class Simulation(Base):
+    __tablename__ = "simulations"
+
+    id = Column(String(50), primary_key=True)  # 格式: sim_时间戳
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    template_id = Column(String(50), nullable=False)
+    parameters = Column(JSON, nullable=False)
+    decision_description = Column(Text)
+    result = Column(JSON, nullable=False)
+    confidence_level = Column(String(20), nullable=False)
+    confidence_score = Column(Integer)
+    risk_level = Column(String(20), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())

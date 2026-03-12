@@ -94,3 +94,92 @@ class AgentResponse(BaseModel):
     reasoning: Optional[list] = None
     intent: str
     tokens_used: int
+
+
+# ============ Simulation Schemas ============
+
+class SimulationTemplateParameter(BaseModel):
+    name: str
+    type: str  # select, text, number
+    label: str
+    options: Optional[list] = None
+    required: bool = True
+    default: Optional[str] = None
+
+
+class SimulationTemplate(BaseModel):
+    id: str
+    name: str
+    description: str
+    parameters: list[SimulationTemplateParameter]
+    output_metrics: list[str]
+
+
+class SimulationCreate(BaseModel):
+    template_id: str
+    parameters: dict
+    description: Optional[str] = None
+
+
+class SimulationPredictionMetric(BaseModel):
+    name: str
+    current: str
+    change: str
+    confidence: str
+
+
+class SimulationPrediction(BaseModel):
+    metrics: list[SimulationPredictionMetric]
+    estimated_cost: Optional[str] = None
+    roi: Optional[str] = None
+
+
+class SimulationAnalysis(BaseModel):
+    basis: str
+    positive_factors: list[str]
+    risk_factors: list[str]
+    recommendations: list[str]
+
+
+class SimulationConfidence(BaseModel):
+    level: str
+    score: int
+    factors: list[str]
+
+
+class SimulationRiskLevel(BaseModel):
+    level: str
+    description: str
+
+
+class SimulationDecision(BaseModel):
+    template_name: str
+    parameters: dict
+    description: str
+
+
+class SimulationResultData(BaseModel):
+    predictions: SimulationPrediction
+    analysis: SimulationAnalysis
+    confidence: SimulationConfidence
+    risk_level: SimulationRiskLevel
+
+
+class SimulationResponse(BaseModel):
+    id: str
+    decision: SimulationDecision
+    result: SimulationResultData
+    created_at: str
+    class Config:
+        from_attributes = True
+
+
+class SimulationListItem(BaseModel):
+    id: str
+    template_name: str
+    decision_summary: str
+    risk_level: str
+    confidence_level: str
+    created_at: str
+    class Config:
+        from_attributes = True

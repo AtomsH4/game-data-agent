@@ -21,7 +21,7 @@ interface SidebarProps {
 const navItems = [
   {
     title: "分析报表",
-    href: "/agent?tab=reports",
+    href: "/reports",
     icon: BarChart3,
   },
   {

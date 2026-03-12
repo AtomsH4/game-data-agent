@@ -27,7 +27,8 @@ export const reportsApi = {
   list: () => api.get('/reports'),
   get: (id: number) => api.get(`/reports/${id}`),
   create: (data: any) => api.post('/reports', data),
-  generate: (id: number) => api.post(`/reports/${id}/generate`)
+  generate: (id: number) => api.post(`/reports/${id}/generate`),
+  createAndGenerate: (data: any) => api.post('/reports/generate', data)
 }
 
 export const datasourcesApi = {

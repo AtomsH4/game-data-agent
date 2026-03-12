@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import QueryPanel from '@/components/QueryPanel'
 import { reportsApi } from '@/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { BarChart3, MessageSquare, Loader2, FileText, TrendingUp, Calendar, Target } from 'lucide-react'
+import { DashboardLayout } from '@/components/DashboardLayout'
+import { BarChart3, MessageSquare, Loader2 as LoaderIcon, FileText, TrendingUp, Calendar } from 'lucide-react'
 
-type TabType = 'reports' | 'chat' | 'simulation'
+type TabType = 'reports' | 'chat'
 
 interface Report {
   id: number
@@ -18,9 +19,10 @@ interface Report {
   created_at?: string
 }
 
-export default function AgentPage() {
-  const router = useRouter()
-  const [activeTab, setActiveTab] = useState<TabType>('reports')
+function AgentContent() {
+  const searchParams = useSearchParams()
+  const initialTab = (searchParams.get('tab') as TabType) || 'reports'
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab)
   const [reports, setReports] = useState<Report[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -71,10 +73,10 @@ export default function AgentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="h-full">
       {/* Header */}
       <header className="bg-white border-b border-gray-200">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Agent 工作台</h1>
@@ -90,7 +92,7 @@ export default function AgentPage() {
 
       {/* Tab Navigation */}
       <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
-        <div className="container mx-auto px-4">
+        <div className="container mx-auto px-6">
           <nav className="flex gap-1 -mb-px">
             <button
               onClick={() => handleTabChange('reports')}
@@ -112,21 +114,14 @@ export default function AgentPage() {
               }`}
             >
               <MessageSquare className="w-4 h-4" />
-              智能对话
-            </button>
-            <button
-              onClick={() => router.push('/simulate')}
-              className="flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 transition-colors"
-            >
-              <Target className="w-4 h-4" />
-              决策模拟
+              智能问答
             </button>
           </nav>
         </div>
       </div>
 
       {/* Content */}
-      <main className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-6 py-6">
         {activeTab === 'reports' ? (
           <div className="reports-section">
             <div className="flex items-center justify-between mb-6">
@@ -138,7 +133,7 @@ export default function AgentPage() {
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-4 h-4 inline mr-1 animate-spin" />
+                    <LoaderIcon className="w-4 h-4 inline mr-1 animate-spin" />
                     加载中...
                   </>
                 ) : (
@@ -149,7 +144,7 @@ export default function AgentPage() {
 
             {loading && reports.length === 0 ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="w-8 h-8 text-purple-600 animate-spin" />
+                <LoaderIcon className="w-8 h-8 text-purple-600 animate-spin" />
               </div>
             ) : reports.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -198,7 +193,27 @@ export default function AgentPage() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
+  )
+}
+
+function LoadingFallback() {
+  return (
+    <DashboardLayout>
+      <div className="h-full flex items-center justify-center">
+        <LoaderIcon className="w-8 h-8 text-purple-600 animate-spin" />
+      </div>
+    </DashboardLayout>
+  )
+}
+
+export default function AgentPage() {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <DashboardLayout>
+        <AgentContent />
+      </DashboardLayout>
+    </Suspense>
   )
 }

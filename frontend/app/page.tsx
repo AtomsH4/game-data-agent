@@ -1,33 +1,69 @@
-'use client'
-import Link from 'next/link'
-import Chart from '@/components/Chart'
-import type { EChartsOption } from 'echarts'
+import { Navbar } from "@/components/Navbar"
+import { Hero } from "@/components/Hero"
+import { FeatureSection } from "@/components/FeatureSection"
+import { PricingTable } from "@/components/PricingTable"
+import { TrustBadges } from "@/components/TrustBadges"
 
 export default function Home() {
-  const chartOption: EChartsOption = {
-    title: { text: '收入趋势' },
-    tooltip: { trigger: 'axis' },
-    xAxis: { type: 'category', data: ['1月', '2月', '3月', '4月', '5月', '6月'] },
-    yAxis: { type: 'value', name: '收入(万元)' },
-    series: [{ data: [820, 932, 901, 934, 890, 850], type: 'line', smooth: true, areaStyle: { opacity: 0.3 } }]
-  }
-
   return (
-    <div className="home">
-      <header><h1>🎮 AI 决策平台</h1><nav><Link href="/">经营概览</Link><Link href="/query">智能问答</Link><Link href="/reports">报告管理</Link></nav></header>
-      <main>
-        <section className="metrics">
-          <div className="metric-card"><h3>本月收入</h3><p className="value">850万</p><p className="change down">↓ 5.2%</p></div>
-          <div className="metric-card"><h3>DAU</h3><p className="value">45万</p><p className="change down">↓ 3.1%</p></div>
-          <div className="metric-card"><h3>ARPPU</h3><p className="value">128元</p><p className="change up">↑ 2.1%</p></div>
-          <div className="metric-card"><h3>付费率</h3><p className="value">3.2%</p><p className="change down">↓ 0.5%</p></div>
-        </section>
-        <section className="chart-section"><h2>收入趋势</h2><Chart options={chartOption} height={300} /></section>
-        <section className="ai-insight">
-          <h2>🤖 AI 智能解读</h2>
-          <div className="insight-content"><p>本月收入环比下降5.2%，主要受以下因素影响：</p><ul><li>付费用户数环比下降5%（主因）</li><li>ARPPU小幅下降2.1%</li></ul></div>
-        </section>
-      </main>
-    </div>
+    <main className="min-h-screen">
+      <Navbar />
+      <Hero />
+      <div id="features">
+        <FeatureSection />
+      </div>
+      <div id="pricing">
+        <PricingTable />
+      </div>
+      <div id="testimonials">
+        <TrustBadges />
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-gray-900 text-white py-12">
+        <div className="container mx-auto px-4">
+          <div className="grid md:grid-cols-4 gap-8 mb-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center">
+                  <span className="text-white font-bold">AI</span>
+                </div>
+                <span className="font-bold">AI 决策平台</span>
+              </div>
+              <p className="text-gray-400 text-sm">
+                智能游戏数据分析，驱动业务增长
+              </p>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">产品</h4>
+              <ul className="space-y-2 text-gray-400 text-sm">
+                <li><a href="#" className="hover:text-white">功能介绍</a></li>
+                <li><a href="#" className="hover:text-white">价格方案</a></li>
+                <li><a href="#" className="hover:text-white">客户案例</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">公司</h4>
+              <ul className="space-y-2 text-gray-400 text-sm">
+                <li><a href="#" className="hover:text-white">关于我们</a></li>
+                <li><a href="#" className="hover:text-white">联系我们</a></li>
+                <li><a href="#" className="hover:text-white">加入我们</a></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-semibold mb-4">联系方式</h4>
+              <ul className="space-y-2 text-gray-400 text-sm">
+                <li>邮箱: contact@example.com</li>
+                <li>电话: 400-123-4567</li>
+                <li>地址: 北京市朝阳区</li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 pt-8 text-center text-gray-400 text-sm">
+            © 2024 AI 决策平台. All rights reserved.
+          </div>
+        </div>
+      </footer>
+    </main>
   )
 }

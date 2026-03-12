@@ -1,4 +1,4 @@
-from typing import Dict, Any, TypedDict
+from typing import Dict, Any, TypedDict, Optional
 from langgraph.graph import StateGraph, END
 from .nodes import (
     intent_router,
@@ -18,7 +18,7 @@ class AgentState(TypedDict):
     answer: str
     reasoning: list
     tokens_used: int
-    error: str | None
+    error: Optional[str]
 
 def create_agent_graph() -> StateGraph:
     """创建 Agent 图"""

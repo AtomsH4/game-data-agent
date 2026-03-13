@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import os
 from dotenv import load_dotenv
 
-from app.api.routes import query, report, datasource, simulation
+from app.api.routes import query, report, datasource, simulation, auth, data_agent
 
 load_dotenv()
 
@@ -46,6 +46,8 @@ app.include_router(query.router)
 app.include_router(report.router)
 app.include_router(datasource.router)
 app.include_router(simulation.router)
+app.include_router(auth.router)
+app.include_router(data_agent.router)
 
 if __name__ == "__main__":
     import uvicorn

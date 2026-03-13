@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.models.database import get_db
@@ -27,14 +27,14 @@ async def upload_file(
     if not any(file.filename.endswith(ext) for ext in allowed_exts):
         raise HTTPException(status_code=400, detail="仅支持 CSV/Excel 文件")
 
+    # 读取文件内容（异步）
+    content = await file.read()
+
     # 验证文件大小 (10MB)
-    file.file.seek(0, 2)
-    size = file.file.tell()
-    file.file.seek(0)
-    if size > 10 * 1024 * 1024:
+    if len(content) > 10 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="文件大小不能超过 10MB")
 
-    data_file = service.upload_file(file)
+    data_file = service.upload_file(file.filename, content)
 
     return {
         "success": True,
@@ -97,8 +97,8 @@ async def analyze(
 
 @router.post("/execute")
 async def execute(
-    data_file_id: int,
-    python_code: str,
+    data_file_id: int = Query(...),
+    python_code: str = Query(...),
     service: DataAgentService = Depends(get_service)
 ):
     """执行 Python 代码"""

@@ -45,7 +45,9 @@ export function Navbar() {
 
           {/* CTA Buttons */}
           <div className="hidden md:flex items-center gap-4">
-            <Button variant="ghost">登录</Button>
+            <Button variant="ghost" asChild>
+              <Link href="/login">登录</Link>
+            </Button>
             <Button className="bg-purple-600 hover:bg-purple-700">
               免费试用
             </Button>

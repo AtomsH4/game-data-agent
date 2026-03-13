@@ -4,49 +4,60 @@ from typing import Optional
 from sqlalchemy.orm import Session
 from app.models.models import DataFile, DataSourceConfig, Chart, DataReport
 
-UPLOAD_DIR = "uploads/data_files"
+# 获取后端目录的绝对路径
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+UPLOAD_DIR = os.path.join(BASE_DIR, "uploads", "data_files")
 
 
 class DataAgentService:
     def __init__(self, db: Session):
         self.db = db
 
-    def upload_file(self, file, user_id: Optional[int] = None) -> DataFile:
+    def upload_file(self, filename: str, content: bytes, user_id: Optional[int] = None) -> DataFile:
         """上传数据文件"""
-        os.makedirs(UPLOAD_DIR, exist_ok=True)
-        file_path = os.path.join(UPLOAD_DIR, file.filename)
+        import logging
+        logger = logging.getLogger(__name__)
 
-        # 保存文件内容
-        content = file.read()
-        with open(file_path, 'wb') as f:
-            f.write(content)
-        file.seek(0)
-
-        # 解析文件
         try:
-            import pandas as pd
-            if file.filename.endswith('.csv'):
-                df = pd.read_csv(file_path)
-            else:
-                df = pd.read_excel(file_path)
+            os.makedirs(UPLOAD_DIR, exist_ok=True)
+            file_path = os.path.join(UPLOAD_DIR, filename)
 
-            columns = {col: str(dtype) for col, dtype in df.dtypes.items()}
-            row_count = len(df)
-        except Exception:
+            # 保存文件内容
+            with open(file_path, 'wb') as f:
+                f.write(content)
+
+            # 解析文件
             columns = {}
             row_count = 0
+            try:
+                import pandas as pd
+                if filename.endswith('.csv'):
+                    df = pd.read_csv(file_path)
+                else:
+                    df = pd.read_excel(file_path)
 
-        data_file = DataFile(
-            filename=file.filename,
-            file_path=file_path,
-            columns=columns,
-            row_count=row_count,
-            user_id=user_id
-        )
-        self.db.add(data_file)
-        self.db.commit()
-        self.db.refresh(data_file)
-        return data_file
+                columns = {col: str(dtype) for col, dtype in df.dtypes.items()}
+                row_count = len(df)
+                logger.info(f"Parsed file: {filename}, columns: {columns}, rows: {row_count}")
+            except Exception as e:
+                logger.error(f"Error parsing file: {e}")
+                columns = {}
+                row_count = 0
+
+            data_file = DataFile(
+                filename=filename,
+                file_path=file_path,
+                columns=columns,
+                row_count=row_count,
+                user_id=user_id
+            )
+            self.db.add(data_file)
+            self.db.commit()
+            self.db.refresh(data_file)
+            return data_file
+        except Exception as e:
+            logger.error(f"Upload error: {e}")
+            raise
 
     def get_user_files(self, user_id: Optional[int] = None) -> list[DataFile]:
         """获取用户上传的文件列表"""

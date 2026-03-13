@@ -58,3 +58,49 @@ class Simulation(Base):
     confidence_score = Column(Integer)
     risk_level = Column(String(20), nullable=False)
     created_at = Column(DateTime, server_default=func.now())
+
+
+# ============ Data Agent Models ============
+
+class DataFile(Base):
+    __tablename__ = "data_files"
+
+    id = Column(Integer, primary_key=True, index=True)
+    filename = Column(String(255), nullable=False)
+    file_path = Column(String(500), nullable=False)
+    columns = Column(JSON, nullable=False)
+    row_count = Column(Integer, default=0)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class DataSourceConfig(Base):
+    __tablename__ = "data_source_configs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    data_file_id = Column(Integer, ForeignKey("data_files.id"))
+    python_code = Column(Text)
+    result_data = Column(JSON)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class Chart(Base):
+    __tablename__ = "charts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    chart_type = Column(String(50), nullable=False)
+    config = Column(JSON, nullable=False)
+    data_source_id = Column(Integer, ForeignKey("data_source_configs.id"))
+    created_at = Column(DateTime, server_default=func.now())
+
+
+class DataReport(Base):
+    __tablename__ = "data_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(255), nullable=False)
+    layout_config = Column(JSON)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, server_default=func.now())

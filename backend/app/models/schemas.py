@@ -183,3 +183,156 @@ class SimulationListItem(BaseModel):
     created_at: str
     class Config:
         from_attributes = True
+
+
+# ============ Data Agent Schemas ============
+
+class DataFileBase(BaseModel):
+    filename: str
+    file_path: str
+    columns: dict
+    row_count: int
+
+
+class DataFileCreate(DataFileBase):
+    pass
+
+
+class DataFile(DataFileBase):
+    id: int
+    user_id: Optional[int] = None
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+
+class DataSourceConfigBase(BaseModel):
+    data_file_id: int
+    python_code: str
+    result_data: Optional[dict] = None
+
+
+class DataSourceConfigCreate(DataSourceConfigBase):
+    pass
+
+
+class DataSourceConfig(DataSourceConfigBase):
+    id: int
+    user_id: Optional[int] = None
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+
+class ChartConfig(BaseModel):
+    title: str
+    x_axis: str
+    y_axis: str
+    colors: list[str] = ["#4F46E5", "#10B981", "#F59E0B", "#EF4444"]
+    legend: bool = True
+    tooltip: bool = True
+
+
+class ChartBase(BaseModel):
+    name: str
+    chart_type: str  # line, bar, pie, scatter
+    config: ChartConfig
+    data_source_id: int
+
+
+class ChartCreate(ChartBase):
+    pass
+
+
+class Chart(ChartBase):
+    id: int
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+
+class ChartPosition(BaseModel):
+    x: int = 0
+    y: int = 0
+    width: int = 12
+    height: int = 4
+
+
+class ChartLayoutItem(BaseModel):
+    chart_id: int
+    position: ChartPosition
+    order: int
+
+
+class ReportLayoutConfig(BaseModel):
+    title: str = "数据报表"
+    charts: list[ChartLayoutItem] = []
+    theme: str = "light"
+
+
+class DataReportBase(BaseModel):
+    name: str
+    layout_config: ReportLayoutConfig
+
+
+class DataReportCreate(DataReportBase):
+    pass
+
+
+class DataReport(DataReportBase):
+    id: int
+    user_id: Optional[int] = None
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+
+# ============ Data Agent API Schemas ============
+
+class DataAgentUploadResponse(BaseModel):
+    file_id: int
+    filename: str
+    columns: dict
+    row_count: int
+
+
+class DataAgentAnalyzeRequest(BaseModel):
+    data_file_id: int
+    analysis_goal: str
+
+
+class DataAgentAnalyzeResponse(BaseModel):
+    python_code: str
+    suggested_data_preview: list[dict]
+
+
+class DataAgentExecuteRequest(BaseModel):
+    data_source_config_id: int
+    python_code: str
+
+
+class DataAgentExecuteResponse(BaseModel):
+    result_data: list[dict]
+    columns: list[str]
+
+
+class DataAgentChartRequest(BaseModel):
+    data_source_id: int
+    chart_type: Optional[str] = None
+    analysis_goal: str
+
+
+class DataAgentChartResponse(BaseModel):
+    chart_id: int
+    chart_config: ChartConfig
+
+
+class DataAgentReportRequest(BaseModel):
+    name: str
+    chart_ids: list[int]
+    layout_config: ReportLayoutConfig
+
+
+class DataAgentReportResponse(BaseModel):
+    report_id: int
+    html_content: str
